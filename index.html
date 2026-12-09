@@ -20,6 +20,14 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
+<script>
+/* PC·노트북은 구글 다중 로그인 문제를 피하려고 앱 주소로 바로 이동 (폰·태블릿은 그대로) */
+(function(){
+  var ua=navigator.userAgent||'';
+  var mobile=/Android|iPhone|iPad|iPod|Mobile/i.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1);
+  if(!mobile)location.replace('https://script.google.com/macros/s/AKfycbx174dGC3m1KHp9B9bu5SlypBMLdZiihoUFMiUJqWGjTXNHNPdo8Yyvw-nxcDIcf3Y_QQ/exec');
+})();
+</script>
 <style>
   html,body{margin:0;height:100%;background:#06080b;overflow:hidden}
   body{padding-top:env(safe-area-inset-top);box-sizing:border-box;display:flex;flex-direction:column}
