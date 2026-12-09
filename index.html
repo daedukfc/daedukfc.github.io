@@ -22,14 +22,30 @@
 <link rel="manifest" href="manifest.webmanifest">
 <style>
   html,body{margin:0;height:100%;background:#06080b;overflow:hidden}
-  body{padding-top:env(safe-area-inset-top);box-sizing:border-box}
-  iframe{display:block;width:100%;height:100%;border:0}
+  body{padding-top:env(safe-area-inset-top);box-sizing:border-box;display:flex;flex-direction:column}
+  iframe{display:block;width:100%;flex:1;min-height:0;border:0}
+  .help{flex:none;display:flex;align-items:center;gap:8px;padding:8px 12px calc(8px + env(safe-area-inset-bottom));background:#11161b;border-top:1px solid #222b33;font:500 14px system-ui,sans-serif;color:#a9b4c2}
+  .help a{flex:1;color:#c8ff1a;font-weight:700;text-decoration:none}
+  .help button{flex:none;border:0;background:none;color:#a9b4c2;font-size:20px;line-height:1;padding:6px 8px;cursor:pointer}
   .wait{position:fixed;inset:0;display:grid;place-items:center;color:#c8ff1a;font:700 16px system-ui,sans-serif;pointer-events:none}
 </style>
 </head>
 <body>
 <div class="wait" id="wait">불러오는 중…</div>
 <iframe id="app" src="https://script.google.com/macros/s/AKfycbx174dGC3m1KHp9B9bu5SlypBMLdZiihoUFMiUJqWGjTXNHNPdo8Yyvw-nxcDIcf3Y_QQ/exec" title="대덕FC 참석 체크" allow="clipboard-write"></iframe>
-<script>document.getElementById('app').addEventListener('load',function(){document.getElementById('wait').remove()})</script>
+<div class="help" id="help" hidden>
+  <span>화면이 안 나오나요?</span>
+  <a href="https://script.google.com/macros/s/AKfycbx174dGC3m1KHp9B9bu5SlypBMLdZiihoUFMiUJqWGjTXNHNPdo8Yyvw-nxcDIcf3Y_QQ/exec" target="_top">여기를 눌러 바로 열기 ›</a>
+  <button type="button" id="helpX" aria-label="닫기">×</button>
+</div>
+<script>
+(function(){
+  var w=document.getElementById('wait'),hp=document.getElementById('help');
+  document.getElementById('app').addEventListener('load',function(){if(w){w.remove();w=null}});
+  var off=false;try{off=localStorage.getItem('ddfc-help-off')==='1'}catch(e){}
+  if(!off)hp.hidden=false;
+  document.getElementById('helpX').onclick=function(){hp.hidden=true;try{localStorage.setItem('ddfc-help-off','1')}catch(e){}};
+})();
+</script>
 </body>
 </html>
