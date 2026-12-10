@@ -237,7 +237,7 @@ function render(){
   const m=curM();
   $('#chips').innerHTML=D.matches.map(x=>`<button class="chip${x.past?' past':''}" data-c="${x.col}" aria-pressed="${x.col===cur}"><b>${esc(x.label)}</b><small>${esc(x.opp||'상대 미정')}</small></button>`).join('');
   const on=$('#chips [aria-pressed=true]');if(on)on.scrollIntoView({inline:'center',block:'nearest'});
-  $('#who').innerHTML='<option value="">이름을 선택하세요</option>'+D.members.map(p=>`<option${p.name===meName?' selected':''}>${esc(p.name)}</option>`).join('');
+  $('#who').innerHTML='<option value="">이름을 선택하세요</option>'+D.members.slice().sort((a,b)=>a.name.localeCompare(b.name,'ko')).map(p=>`<option${p.name===meName?' selected':''}>${esc(p.name)}</option>`).join('');
 
   const by={};D.members.forEach(p=>{const s=(m&&p.st[m.col])||'';(by[s]=by[s]||[]).push(p)});
   const n=k=>(by[k]||[]).length,sum=n('참석')+n('짤참'),cap=30;
