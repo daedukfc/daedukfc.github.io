@@ -173,6 +173,40 @@ button,select{font:inherit;color:inherit}button{cursor:pointer;-webkit-tap-highl
 .vbanner{display:block;width:100%;margin-top:10px;padding:14px 16px;border-radius:16px;border:1.5px solid rgba(255,194,26,.6);background:linear-gradient(120deg,rgba(255,194,26,.22),rgba(255,255,255,.04));color:#fff;font-size:17px;font-weight:900;text-align:left}
 .vbanner b{color:var(--maybe)}
 .vbanner small{display:block;font-size:14px;color:var(--mute);font-weight:700;margin-top:2px}
+.gal{margin-top:22px}
+.gal h2{margin:0 2px 10px;font-size:22px;font-weight:900;display:flex;align-items:baseline;gap:10px}
+.gal h2 small{margin-left:auto;font-size:14px;color:var(--mute);font-weight:700}
+.albums{display:flex;gap:10px;overflow-x:auto;padding:2px 2px 8px;scroll-snap-type:x mandatory;scrollbar-width:none}
+.albums::-webkit-scrollbar{display:none}
+.alb{flex:none;width:168px;scroll-snap-align:start;border:1px solid var(--edge);background:var(--glass);border-radius:18px;padding:0;overflow:hidden;text-align:left;color:#fff}
+.alb .cov{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;background:#111}
+.alb .cap{display:block;padding:10px 12px 12px}
+.alb b{display:block;font-size:18px;font-weight:900}
+.alb small{display:block;font-size:14px;color:var(--mute);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gal .empty{padding:18px;border:1px dashed var(--edge);border-radius:16px;color:var(--mute);font-size:15px}
+.viewer{position:fixed;inset:0;z-index:50;background:#050709;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top)}
+.vhead{flex:none;display:flex;align-items:center;gap:8px;padding:10px 10px}
+.vhead b{flex:1;text-align:center;font-size:18px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vhead button{width:48px;height:48px;border:0;border-radius:14px;background:rgba(255,255,255,.08);color:#fff;font-size:24px;font-weight:900}
+.vgridp{flex:1;overflow-y:auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;align-content:start;padding:0 3px calc(20px + env(safe-area-inset-bottom))}
+.vgridp button{padding:0;border:0;background:#111;aspect-ratio:1}
+.vgridp img{width:100%;height:100%;object-fit:cover;display:block}
+.vphoto{flex:1;position:relative;min-height:0}
+.vstrip{position:absolute;inset:0;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.vstrip::-webkit-scrollbar{display:none}
+.vstrip figure{flex:none;width:100%;height:100%;margin:0;scroll-snap-align:center;display:grid;place-items:center}
+.vstrip img{max-width:100%;max-height:100%;object-fit:contain}
+.vcount{position:absolute;left:0;right:0;bottom:calc(14px + env(safe-area-inset-bottom));text-align:center;font-size:15px;font-weight:900;color:#dfe6ee}
+.gate{position:fixed;inset:0;z-index:60;background:radial-gradient(60% 40% at 50% 0%,rgba(229,72,138,.25),transparent 70%),#06080b;display:grid;place-items:center;padding:24px}
+.gbox{width:100%;max-width:360px;text-align:center}
+.gbox img{border-radius:50%;filter:drop-shadow(0 0 18px rgba(229,72,138,.55))}
+.gbox h2{margin:14px 0 6px;font-size:28px;font-weight:900}
+.gbox p{margin:0 0 18px;color:var(--mute);font-size:16px;line-height:1.5}
+.gbox input{width:100%;min-height:62px;border-radius:16px;border:2px solid var(--edge);background:rgba(255,255,255,.06);color:#fff;font-size:24px;font-weight:900;text-align:center;letter-spacing:.1em}
+.gbox input:focus{border-color:var(--volt);outline:0}
+.gbox button{width:100%;min-height:60px;margin-top:12px;border:0;border-radius:16px;background:var(--volt);color:#000;font-size:20px;font-weight:900}
+.gbox button:disabled{opacity:.5}
+.gbox .gmsg{margin-top:12px;color:var(--no);font-weight:900;min-height:1.4em}
 @media (max-width:380px){.ring{width:128px;height:128px}.ring .in .num{font-size:50px}.btns button{font-size:17px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -230,11 +264,11 @@ button,select{font:inherit;color:inherit}button{cursor:pointer;-webkit-tap-highl
 
   <section class="groups" id="groups"></section>
 
-  <a class="yt glass" href="https://www.youtube.com/channel/UCFzlSketGkn260_JiVze3vA" target="_blank" rel="noopener">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="4" fill="#ff0033"/><path d="M10 9l5 3-5 3z" fill="#fff"/></svg>
-    <span><b>대덕FC 유튜브</b><small>경기 영상 보러 가기</small></span>
-    <i aria-hidden="true">›</i>
-  </a>
+  <section class="gal" id="gal" hidden>
+    <h2>📷 사진첩<small id="galNote"></small></h2>
+    <div class="albums" id="albums"></div>
+  </section>
+
 </main>
 
 <main id="vStat" hidden><section class="stat">
@@ -250,6 +284,23 @@ button,select{font:inherit;color:inherit}button{cursor:pointer;-webkit-tap-highl
   <h2>회원 명단</h2><p class="note" id="rosterNote">나이순</p>
   <div id="roster"></div>
 </section></main>
+</div>
+
+<div class="gate" id="gate" hidden role="dialog" aria-modal="true" aria-labelledby="gTitle">
+  <div class="gbox">
+    <img id="gLogo" alt="대덕FC" width="96" height="96">
+    <h2 id="gTitle">대덕FC 회원 전용</h2>
+    <p>단톡방에 공지된 회원 비밀번호를 입력해 주세요.<br>한 번만 입력하면 다음부터는 바로 열려요.</p>
+    <input id="gKey" type="password" autocomplete="off" autocapitalize="off" placeholder="비밀번호" aria-label="회원 비밀번호">
+    <button id="gGo" type="button">입장하기</button>
+    <p class="gmsg" id="gMsg" role="alert"></p>
+  </div>
+</div>
+
+<div class="viewer" id="viewer" hidden role="dialog" aria-modal="true" aria-label="사진첩">
+  <div class="vhead"><button type="button" id="vBack" aria-label="뒤로">‹</button><b id="vTitle"></b><button type="button" id="vClose" aria-label="닫기">✕</button></div>
+  <div class="vgridp" id="vGridP"></div>
+  <div class="vphoto" id="vPhoto" hidden><div class="vstrip" id="vStrip"></div><div class="vcount" id="vCount"></div></div>
 </div>
 
 <script>
@@ -303,10 +354,11 @@ function render(){
   $('#groups').innerHTML=known.concat(other).filter(s=>n(s)).map(s=>grp(s,by[s],COLOR[s]||'--mute')).join('')+(n('')?grp('미응답',by[''],'--mute',' none'):'');
 
   const me=meObj(),mine=me&&m?(me.st[m.key]||''):'',inSeason=me&&inM(me,m);
-  document.querySelectorAll('#btns button').forEach(b=>{b.setAttribute('aria-pressed',String(b.dataset.s===mine));b.disabled=!me||!m||m.past||busy||!inSeason});
-  $('#mine').textContent=!me?'↑ 이름을 고르면 버튼이 켜져요':!inSeason?'이 시즌 명단에 이름이 없어요 (운영진에게 문의)':m&&m.past?'지난 경기는 바꿀 수 없어요':mine?`${m.label} 경기 · ${mine} 완료`:'아직 체크하지 않았어요';
+  document.querySelectorAll('#btns button').forEach(b=>{b.setAttribute('aria-pressed',String(b.dataset.s===mine));b.disabled=!me||!m||m.past||m.closed||busy||!inSeason});
+  $('#mine').textContent=!me?'↑ 이름을 고르면 버튼이 켜져요':!inSeason?'이 시즌 명단에 이름이 없어요 (운영진에게 문의)':m&&m.past?'지난 경기는 바꿀 수 없어요':m&&m.closed?'참석 체크 마감 (경기 당일 오전 6시)':mine?`${m.label} 경기 · ${mine} 완료`:'아직 체크하지 않았어요';
 
   renderVote(m,me);
+  renderGal();
   renderRoster();
   renderStat();
 }
@@ -350,16 +402,29 @@ function renderRoster(){
   $('#roster').className=keys.length?'ylist glass':'';if(!keys.length)$('#roster').innerHTML='<p class="note">명단이 없어요.</p>';
 }
 const API='https://script.google.com/macros/s/AKfycbx174dGC3m1KHp9B9bu5SlypBMLdZiihoUFMiUJqWGjTXNHNPdo8Yyvw-nxcDIcf3Y_QQ/exec';
+let KEY=null;try{KEY=localStorage.getItem('ddfc-key')}catch(x){}
+function showGate(msg){
+  try{localStorage.removeItem('ddfc-cache');localStorage.removeItem('ddfc-gal');localStorage.removeItem('ddfc-key')}catch(x){}
+  KEY=null;D={matches:[],members:[]};GAL=null;
+  const g=$('#gate');g.hidden=false;document.body.style.overflow='hidden';
+  $('#gMsg').textContent=msg||'';$('#gKey').value='';setTimeout(()=>$('#gKey').focus(),50);
+}
+function tryKey(){
+  const v=$('#gKey').value.trim();if(!v){$('#gMsg').textContent='비밀번호를 입력해 주세요.';return}
+  $('#gGo').disabled=true;$('#gMsg').textContent='확인 중…';KEY=v;
+  api({action:'check'}).then(()=>{try{localStorage.setItem('ddfc-key',v)}catch(x){}$('#gate').hidden=true;document.body.style.overflow='';$('#gGo').disabled=false;load();setTimeout(loadGal,500)})
+    .catch(e=>{$('#gGo').disabled=false;if(!e.auth){KEY=null;$('#gMsg').textContent='연결이 안 돼요. 잠시 후 다시 눌러 주세요.'}else $('#gMsg').textContent='비밀번호가 맞지 않아요.'});
+}
 function api(params){
-  const q=new URLSearchParams(Object.assign({},params,{t:Date.now()}));
+  const q=new URLSearchParams(Object.assign({},params,{key:KEY,t:Date.now()}));
   const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),20000);
   return fetch(API+'?'+q.toString(),{signal:ctl.signal})
     .then(r=>r.json())
-    .then(j=>{clearTimeout(tm);if(!j.ok)throw new Error(j.error||'오류');return j.data})
+    .then(j=>{clearTimeout(tm);if(!j.ok){const er=new Error(j.error||'오류');if(j.auth){er.auth=true;showGate(KEY?j.error:'')}throw er}return j.data})
     .catch(e=>{clearTimeout(tm);throw e.name==='AbortError'?new Error('연결이 느려요. 다시 눌러 주세요.'):e});
 }
 function load(quiet){
-  if(!quiet&&!D.matches.length){try{const c=JSON.parse(localStorage.getItem('ddfc-cache')||'null');if(c&&c.matches){D=c;render();setStatus('최신 정보 확인 중…')}}catch(x){}}
+  if(!quiet&&!D.matches.length&&KEY!==null){try{const c=JSON.parse(localStorage.getItem('ddfc-cache')||'null');if(c&&c.matches){D=c;render();setStatus('최신 정보 확인 중…')}}catch(x){}}
   api({action:'data'}).then(d=>{D=d;try{localStorage.setItem('ddfc-cache',JSON.stringify(d))}catch(x){}render();if(!quiet)setStatus('실시간 연결됨 · 참석 버튼을 누르면 바로 저장돼요','live')}).catch(e=>{if(!quiet)setStatus('불러오지 못했어요. 잠시 후 새로고침해 주세요.',true)});
 }
 
@@ -406,6 +471,41 @@ $('#vSend').addEventListener('click',()=>{
   api({action:'vote',sheet:m.sheet,col:m.col,voter:me.name,targets:pick.join(','),dev:devId}).then(ok).catch(fail);
 });
 $('#vBanner').addEventListener('click',e=>{const k=e.currentTarget.dataset.k;if(k){cur=k;render();$('#vote').scrollIntoView({behavior:'smooth',block:'start'})}});
+/* ───── 사진첩 ───── */
+let GAL=null;try{GAL=JSON.parse(localStorage.getItem('ddfc-gal')||'null')}catch(x){}
+const thumb=(id,w)=>'https://drive.google.com/thumbnail?id='+encodeURIComponent(id)+'&sz=w'+w;
+function albumInfo(a){
+  if(!a.mo){return {title:a.name||'기타 사진',sub:'',t:0}}
+  const now=new Date();let y=a.y||now.getFullYear();
+  if(!a.y&&new Date(y,a.mo-1,a.d)-now>60*864e5)y--;
+  const t=new Date(y,a.mo-1,a.d).getTime();
+  const m=D.matches.find(x=>x.t===t)||D.matches.find(x=>{const q=String(x.label).match(/(\d{1,2})\/(\d{1,2})/);return q&&+q[1]===a.mo&&+q[2]===a.d});
+  return {title:m?m.label:(a.mo+'/'+a.d),sub:m&&m.opp?'VS '+m.opp:'',t};
+}
+function renderGal(){
+  const sec=$('#gal');if(!GAL||!GAL.albums){sec.hidden=true;return}
+  sec.hidden=false;
+  const al=GAL.albums.map(a=>Object.assign({},a,albumInfo(a))).sort((x,y)=>(y.t||-1)-(x.t||-1));
+  $('#galNote').textContent=al.length?`앨범 ${al.length}개`:'';
+  $('#albums').innerHTML=al.length?al.map((a,i)=>`<button class="alb" type="button" data-i="${i}"><img class="cov" loading="lazy" alt="" src="${thumb(a.photos[0],400)}"><span class="cap"><b>${esc(a.title)}</b><small>${a.sub?esc(a.sub)+' · ':''}${a.photos.length}장</small></span></button>`).join(''):'<div class="empty">아직 올라온 사진이 없어요</div>';
+  renderGal.list=al;
+}
+let curAlb=null;
+function openAlbum(a){curAlb=a;$('#viewer').hidden=false;document.body.style.overflow='hidden';$('#vTitle').textContent=a.title+(a.sub?' '+a.sub:'');
+  $('#vPhoto').hidden=true;$('#vGridP').hidden=false;$('#vBack').style.visibility='hidden';
+  $('#vGridP').innerHTML=a.photos.map((id,i)=>`<button type="button" data-p="${i}"><img loading="lazy" alt="" src="${thumb(id,400)}"></button>`).join('');
+  $('#vStrip').innerHTML=a.photos.map(id=>`<figure><img loading="lazy" alt="" data-src="${thumb(id,1600)}"></figure>`).join('');}
+function openPhoto(i){$('#vGridP').hidden=true;$('#vPhoto').hidden=false;$('#vBack').style.visibility='visible';
+  const s=$('#vStrip');s.querySelectorAll('img').forEach(im=>{if(!im.src)im.src=im.dataset.src});s.scrollLeft=i*s.clientWidth;upCount()}
+function upCount(){const s=$('#vStrip');if(!curAlb)return;const i=Math.round(s.scrollLeft/Math.max(1,s.clientWidth));$('#vCount').textContent=(i+1)+' / '+curAlb.photos.length}
+function closeViewer(){$('#viewer').hidden=true;document.body.style.overflow='';curAlb=null}
+$('#albums').addEventListener('click',e=>{const b=e.target.closest('.alb');if(b)openAlbum(renderGal.list[+b.dataset.i])});
+$('#vGridP').addEventListener('click',e=>{const b=e.target.closest('button');if(b)openPhoto(+b.dataset.p)});
+$('#vStrip').addEventListener('scroll',upCount,{passive:true});
+$('#vBack').onclick=()=>{$('#vPhoto').hidden=true;$('#vGridP').hidden=false;$('#vBack').style.visibility='hidden'};
+$('#vClose').onclick=closeViewer;
+document.addEventListener('keydown',e=>{if($('#viewer').hidden)return;if(e.key==='Escape')closeViewer();const s=$('#vStrip');if(!$('#vPhoto').hidden&&(e.key==='ArrowRight'||e.key==='ArrowLeft'))s.scrollBy({left:(e.key==='ArrowRight'?1:-1)*s.clientWidth,behavior:'smooth'})});
+function loadGal(){api({action:'gallery'}).then(g=>{GAL=g;try{localStorage.setItem('ddfc-gal',JSON.stringify(g))}catch(x){}renderGal()}).catch(()=>{});}
 $('#chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;cur=b.dataset.c;render()});
 $('#who').addEventListener('change',e=>{meName=e.target.value;try{localStorage.setItem('ddfc-me',meName)}catch(x){}render()});
 $('#btns').addEventListener('click',e=>{
@@ -420,7 +520,10 @@ $('#sMonth').onclick=()=>{stMode='month';renderStat()};$('#sSeason').onclick=()=
 $('#months').addEventListener('click',e=>{const b=e.target.closest('.mchip');if(!b)return;stMonth=+b.dataset.m;renderStat()});
 $('#tMatch').onclick=()=>go('vMatch');$('#tStat').onclick=()=>{go('vStat');renderStat()};$('#tRoster').onclick=()=>go('vRoster');
 
+$('#gGo').onclick=tryKey;$('#gKey').addEventListener('keydown',e=>{if(e.key==='Enter')tryKey()});
+$('#gLogo').src=document.querySelector('.crest').src;
 load();
+setTimeout(()=>{if($('#gate').hidden)loadGal()},800);
 setInterval(()=>{if(!busy&&!document.hidden)load(true)},30000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!busy)load(true)});
 }
