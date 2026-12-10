@@ -289,7 +289,8 @@ function api(params){
     .catch(e=>{clearTimeout(tm);throw e.name==='AbortError'?new Error('연결이 느려요. 다시 눌러 주세요.'):e});
 }
 function load(quiet){
-  api({action:'data'}).then(d=>{D=d;render();if(!quiet)setStatus('실시간 연결됨 · 참석 버튼을 누르면 바로 저장돼요','live')}).catch(e=>{if(!quiet)setStatus('불러오지 못했어요. 잠시 후 새로고침해 주세요.',true)});
+  if(!quiet&&!D.matches.length){try{const c=JSON.parse(localStorage.getItem('ddfc-cache')||'null');if(c&&c.matches){D=c;render();setStatus('최신 정보 확인 중…')}}catch(x){}}
+  api({action:'data'}).then(d=>{D=d;try{localStorage.setItem('ddfc-cache',JSON.stringify(d))}catch(x){}render();if(!quiet)setStatus('실시간 연결됨 · 참석 버튼을 누르면 바로 저장돼요','live')}).catch(e=>{if(!quiet)setStatus('불러오지 못했어요. 잠시 후 새로고침해 주세요.',true)});
 }
 
 $('#chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;cur=b.dataset.c;render()});
@@ -298,7 +299,7 @@ $('#btns').addEventListener('click',e=>{
   const b=e.target.closest('button'),me=meObj(),m=curM();if(!b||b.disabled||!me||!m)return;
   const s=b.dataset.s;if(me.st[m.key]===s||!inM(me,m))return;
   const prev=me.st[m.key];busy=true;me.st[m.key]=s;render();setStatus('저장 중…');
-  api({action:'set',row:me.rows[m.sheet],col:m.col,status:s,name:me.name,sheet:m.sheet}).then(d=>{D=d;busy=false;render();setStatus('저장 완료 ✓')})
+  api({action:'set',row:me.rows[m.sheet],col:m.col,status:s,name:me.name,sheet:m.sheet}).then(d=>{D=d;try{localStorage.setItem('ddfc-cache',JSON.stringify(d))}catch(x){}busy=false;render();setStatus('저장 완료 ✓')})
     .catch(err=>{if(prev)me.st[m.key]=prev;else delete me.st[m.key];busy=false;render();setStatus(err.message||'저장하지 못했어요. 다시 눌러 주세요.',true)});
 });
 const go=v=>{[['Match','vMatch'],['Stat','vStat'],['Roster','vRoster']].forEach(([t,id])=>{$('#'+id).hidden=id!==v;$('#t'+t).setAttribute('aria-selected',String(id===v))})};
