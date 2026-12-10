@@ -226,7 +226,7 @@ try{meName=localStorage.getItem('ddfc-me')||''}catch(e){}
 const setStatus=(t,w)=>{const el=$('#status');el.textContent=t;el.className='note'+(w==='live'?' live':w?' warn':'')};
 const meObj=()=>D.members.find(p=>p.name===meName);
 const curM=()=>D.matches.find(m=>m.col===cur);
-const dateOf=l=>{const m=String(l).match(/(\d{1,2})\/(\d{1,2})/);if(!m)return null;const t=new Date();return new Date(t.getFullYear(),+m[1]-1,+m[2])};
+const dateOf=l=>{const m=String(l).match(/(\d{1,2})\/(\d{1,2})/);if(!m)return null;const t=new Date();let d=new Date(t.getFullYear(),+m[1]-1,+m[2]);if(t-d>180*864e5)d=new Date(t.getFullYear()+1,+m[1]-1,+m[2]);return d};
 const dLeft=l=>{const d=dateOf(l);if(!d)return null;const t=new Date();t.setHours(0,0,0,0);return Math.round((d-t)/864e5)};
 const hue=s=>{let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))%360;return h};
 
@@ -297,7 +297,7 @@ $('#btns').addEventListener('click',e=>{
   const b=e.target.closest('button'),me=meObj(),m=curM();if(!b||b.disabled||!me||!m)return;
   const s=b.dataset.s;if(me.st[m.col]===s)return;
   const prev=me.st[m.col];busy=true;me.st[m.col]=s;render();setStatus('저장 중…');
-  api({action:'set',row:me.row,col:m.col,status:s,name:me.name}).then(d=>{D=d;busy=false;render();setStatus('저장 완료 ✓')})
+  api({action:'set',row:me.row,col:m.col,status:s,name:me.name,sheet:D.sheet||''}).then(d=>{D=d;busy=false;render();setStatus('저장 완료 ✓')})
     .catch(err=>{if(prev)me.st[m.col]=prev;else delete me.st[m.col];busy=false;render();setStatus(err.message||'저장하지 못했어요. 다시 눌러 주세요.',true)});
 });
 const go=v=>{[['Match','vMatch'],['Stat','vStat'],['Roster','vRoster']].forEach(([t,id])=>{$('#'+id).hidden=id!==v;$('#t'+t).setAttribute('aria-selected',String(id===v))})};
