@@ -26,6 +26,7 @@
 /* MATCHDAY 중계 그래픽 컨셉: 야간 경기장 조명 + 전광판 숫자 + 글래스 카드. 큰 글씨·높은 대비 유지 */
 :root{--bg:#06080b;--glass:rgba(255,255,255,.055);--glass2:rgba(255,255,255,.09);--edge:rgba(255,255,255,.12);--ink:#fff;--mute:#a9b4c2;--volt:#c8ff1a;--cyan:#21e6ff;--go:#2ee27a;--part:#3aa0ff;--maybe:#ffc21a;--hurt:#b27cff;--no:#ff4d5e}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 html{background:var(--bg)}
 body{margin:0;color:var(--ink);font:18px/1.5 "Noto Sans KR","Noto Sans CJK KR",system-ui,sans-serif;overflow-x:hidden;min-height:100vh;
  background:
@@ -143,6 +144,18 @@ button,select{font:inherit;color:inherit}button{cursor:pointer;-webkit-tap-highl
 .yt svg{width:46px;height:46px;flex:none;filter:drop-shadow(0 0 12px rgba(255,0,51,.6))}
 .yt span{flex:1;line-height:1.25}.yt b{display:block;font-size:20px;font-weight:900}.yt small{font-size:15px;color:#ffd0d8}
 .yt i{font-style:normal;font-size:34px;font-weight:900;color:#ff5a76}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:5px;margin-top:14px;border-radius:16px}
+.seg button{border:0;background:none;color:var(--mute);border-radius:12px;min-height:48px;font-size:17px;font-weight:900}
+.seg button[aria-selected=true]{background:var(--volt);color:#000}
+.mchip{flex:none;border:1px solid var(--edge);background:var(--glass);border-radius:14px;padding:8px 18px;min-height:48px;font-size:18px;font-weight:900}
+.mchip[aria-pressed=true]{background:#fff;color:#000;border-color:#fff}
+.pod .crown{display:block;font-size:13px;font-weight:900;color:#000;background:var(--volt);border-radius:99px;padding:2px 8px;margin:0 auto 6px;width:max-content}
+.pod small{display:block}.pod .mm{color:var(--maybe);font-weight:900}
+.pod .sc{display:block;font-size:24px;font-weight:900;color:#fff;margin-top:4px}
+.row .nm .star{color:var(--maybe);font-size:14px;margin-left:4px}
+.row .p small{display:block;font-size:12px;color:var(--mute);font-weight:700;font-style:normal}
+.rule{margin-top:12px;line-height:1.6}
+.empty{padding:22px 16px;text-align:center;color:var(--mute)}
 @media (max-width:380px){.ring{width:128px;height:128px}.ring .in .num{font-size:50px}.btns button{font-size:17px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -198,9 +211,12 @@ button,select{font:inherit;color:inherit}button{cursor:pointer;-webkit-tap-highl
 </main>
 
 <main id="vStat" hidden><section class="stat">
-  <h2>시즌 참석왕</h2><p class="note">시트 기준 참석 횟수 순 (반참 미포함)</p>
+  <div class="seg glass"><button id="sMonth" aria-selected="true">월 우수선수</button><button id="sSeason" aria-selected="false">시즌 전체</button></div>
+  <h2 id="stTitle">월 우수선수</h2><p class="note" id="stNote"></p>
+  <nav class="chips" id="months" aria-label="월 선택"></nav>
   <div class="podium" id="podium"></div>
   <div class="rows glass" id="rows"></div>
+  <p class="note rule">점수 = 참석 5 · 짤참 4 · 부상 3 · 미정 2 · 불참 1 · 미응답 −3<br>+ 시트의 MOM POINT · 같은 점수면 MOM → 참석 많은 순</p>
 </section></main>
 
 <main id="vRoster" hidden><section class="stat">
@@ -264,11 +280,37 @@ function render(){
   $('#mine').textContent=!me?'↑ 이름을 고르면 버튼이 켜져요':!inSeason?'이 시즌 명단에 이름이 없어요 (운영진에게 문의)':m&&m.past?'지난 경기는 바꿀 수 없어요':mine?`${m.label} 경기 · ${mine} 완료`:'아직 체크하지 않았어요';
 
   renderRoster();
-  const list=D.members.slice().sort((a,b)=>(+b.count||0)-(+a.count||0));
+  renderStat();
+}
+
+let stMode='month',stMonth=null;
+const PTS={'참석':5,'짤참':4,'부상':3,'미정':2,'불참':1,'당일NSH':0},NOANS=-3;
+const nk=s=>String(s||'').replace(/\s/g,'');
+const mkey=t=>{const d=new Date(t);return d.getFullYear()*100+d.getMonth()+1};
+function renderStat(){
+  const played=D.matches.filter(m=>m.past&&D.members.some(p=>{const s=p.st[m.key];return s==='참석'||s==='짤참'}));
+  const months=[...new Set(played.map(m=>mkey(m.t)))].sort((a,b)=>b-a);
+  if(!stMonth||months.indexOf(stMonth)<0)stMonth=months[0]||null;
+  const isM=stMode==='month';
+  $('#sMonth').setAttribute('aria-selected',String(isM));$('#sSeason').setAttribute('aria-selected',String(!isM));
+  $('#months').hidden=!isM;
+  $('#months').innerHTML=months.slice(0,6).reverse().map(k=>`<button class="mchip" data-m="${k}" aria-pressed="${k===stMonth}">${k%100}월</button>`).join('');
+  const mon=$('#months [aria-pressed=true]');if(mon&&isM)mon.scrollIntoView({inline:'center',block:'nearest'});
+  const pool=isM?played.filter(m=>mkey(m.t)===stMonth):played;
+  $('#stTitle').textContent=isM?(stMonth?`${stMonth%100}월 우수선수`:'월 우수선수'):`${D.sheet||'시즌'} 전체 순위`;
+  $('#stNote').textContent=pool.length?`경기 ${pool.length}회 기준 · 출석 점수 + MOM POINT`:'';
+  const pm=[...new Set(pool.map(m=>mkey(m.t)))];
+  const list=D.members.filter(p=>pool.some(m=>inM(p,m))).map(p=>{let a=0,h=0,pt=0;pool.forEach(m=>{if(!inM(p,m))return;const s=p.st[m.key]||'';if(s==='참석')a++;else if(s==='짤참')h++;pt+=s?(PTS[s]||0):NOANS});
+    const mm=p.momM||{};const mom=isM?(+mm[stMonth]||0):(+p.momPt||0)+pm.reduce((t,k)=>t+(+mm[k]||0),0);
+    return {name:p.name,a,h,pt,mom,score:pt+mom}})
+    .sort((x,y)=>y.score-x.score||y.mom-x.mom||y.a-x.a||x.name.localeCompare(y.name,'ko'));
+  const fmt=n=>Number.isInteger(n)?n:n.toFixed(1);
+  list.forEach((x,i)=>{const pv=list[i-1];x.rk=(pv&&pv.score===x.score&&pv.mom===x.mom&&pv.a===x.a)?pv.rk:i+1});
+  if(!list.length){$('#podium').innerHTML='';$('#rows').innerHTML='<div class="empty">아직 집계할 경기가 없어요</div>';return}
   const top=list.slice(0,3),ord=[1,0,2].filter(i=>top[i]);
-  $('#podium').innerHTML=ord.map(i=>`<div class="pod glass p${i+1}"><span class="num">${i+1}</span><b>${esc(top[i].name)}</b><small>${esc(top[i].count)}회 · ${esc(top[i].rate)}</small></div>`).join('');
-  const mx=Math.max(1,...list.map(p=>+p.count||0));
-  $('#rows').innerHTML=list.map((p,i)=>{const c=+p.count||0;return `<div class="row${p.name===meName?' me-row':''}"><span class="n">${i+1}</span><span class="nm">${esc(p.name)}</span><span class="bar"><i style="width:${c/mx*100}%"></i></span><span class="p">${c}회</span></div>`}).join('');
+  $('#podium').innerHTML=ord.map(i=>{const x=top[i];return `<div class="pod glass p${i+1}">${x.rk===1?`<span class="crown">${isM?'이달의 선수':'시즌 MVP'}</span>`:''}<span class="num">${x.rk}</span><b>${esc(x.name)}</b><span class="sc">${fmt(x.score)}점</span><small>출석 ${x.a+x.h}/${pool.length}</small>${x.mom?`<small class="mm">★ MOM +${fmt(x.mom)}</small>`:''}</div>`}).join('');
+  const mx=Math.max(1,...list.map(x=>x.score));
+  $('#rows').innerHTML=list.map((x,i)=>`<div class="row${x.name===meName?' me-row':''}"><span class="n">${x.rk}</span><span class="nm">${esc(x.name)}${x.mom?`<span class="star">★+${fmt(x.mom)}</span>`:''}</span><span class="bar"><i style="width:${Math.max(0,x.score)/mx*100}%"></i></span><span class="p">${fmt(x.score)}점<small>${x.a+x.h}/${pool.length}</small></span></div>`).join('');
 }
 
 function renderRoster(){
@@ -303,7 +345,9 @@ $('#btns').addEventListener('click',e=>{
     .catch(err=>{if(prev)me.st[m.key]=prev;else delete me.st[m.key];busy=false;render();setStatus(err.message||'저장하지 못했어요. 다시 눌러 주세요.',true)});
 });
 const go=v=>{[['Match','vMatch'],['Stat','vStat'],['Roster','vRoster']].forEach(([t,id])=>{$('#'+id).hidden=id!==v;$('#t'+t).setAttribute('aria-selected',String(id===v))})};
-$('#tMatch').onclick=()=>go('vMatch');$('#tStat').onclick=()=>go('vStat');$('#tRoster').onclick=()=>go('vRoster');
+$('#sMonth').onclick=()=>{stMode='month';renderStat()};$('#sSeason').onclick=()=>{stMode='season';renderStat()};
+$('#months').addEventListener('click',e=>{const b=e.target.closest('.mchip');if(!b)return;stMonth=+b.dataset.m;renderStat()});
+$('#tMatch').onclick=()=>go('vMatch');$('#tStat').onclick=()=>{go('vStat');renderStat()};$('#tRoster').onclick=()=>go('vRoster');
 
 load();
 setInterval(()=>{if(!busy&&!document.hidden)load(true)},30000);
