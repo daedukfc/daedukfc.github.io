@@ -225,7 +225,8 @@ let D={matches:[],members:[]},cur=null,busy=false,meName='';
 try{meName=localStorage.getItem('ddfc-me')||''}catch(e){}
 const setStatus=(t,w)=>{const el=$('#status');el.textContent=t;el.className='note'+(w==='live'?' live':w?' warn':'')};
 const meObj=()=>D.members.find(p=>p.name===meName);
-const curM=()=>D.matches.find(m=>m.col===cur);
+const curM=()=>D.matches.find(m=>m.key===cur);
+const inM=(p,m)=>!!(m&&p.rows&&p.rows[m.sheet]);
 const dateOf=l=>{const m=String(l).match(/(\d{1,2})\/(\d{1,2})/);if(!m)return null;const t=new Date();let d=new Date(t.getFullYear(),+m[1]-1,+m[2]);if(t-d>180*864e5)d=new Date(t.getFullYear()+1,+m[1]-1,+m[2]);return d};
 const dLeft=l=>{const d=dateOf(l);if(!d)return null;const t=new Date();t.setHours(0,0,0,0);return Math.round((d-t)/864e5)};
 const hue=s=>{let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))%360;return h};
@@ -233,13 +234,13 @@ const hue=s=>{let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))%360;retu
 $('#btns').innerHTML=ST.map(([s,c])=>`<button type="button" data-s="${s}" style="--c:var(${c})" aria-pressed="false" disabled><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[s]}</svg>${s}</button>`).join('');
 
 function render(){
-  if(!curM()){const up=D.matches.find(m=>!m.past);cur=(up||D.matches[D.matches.length-1]||{}).col||null}
+  if(!curM()){const up=D.matches.find(m=>!m.past);cur=(up||D.matches[D.matches.length-1]||{}).key||null}
   const m=curM();
-  $('#chips').innerHTML=D.matches.map(x=>`<button class="chip${x.past?' past':''}" data-c="${x.col}" aria-pressed="${x.col===cur}"><b>${esc(x.label)}</b><small>${esc(x.opp||'상대 미정')}</small></button>`).join('');
+  $('#chips').innerHTML=D.matches.map(x=>`<button class="chip${x.past?' past':''}" data-c="${esc(x.key)}" aria-pressed="${x.key===cur}"><b>${esc(x.label)}</b><small>${esc(x.opp||'상대 미정')}</small></button>`).join('');
   const on=$('#chips [aria-pressed=true]');if(on)on.scrollIntoView({inline:'center',block:'nearest'});
   $('#who').innerHTML='<option value="">이름을 선택하세요</option>'+D.members.slice().sort((a,b)=>a.name.localeCompare(b.name,'ko')).map(p=>`<option${p.name===meName?' selected':''}>${esc(p.name)}</option>`).join('');
 
-  const by={};D.members.forEach(p=>{const s=(m&&p.st[m.col])||'';(by[s]=by[s]||[]).push(p)});
+  const by={};D.members.filter(p=>inM(p,m)).forEach(p=>{const s=(m&&p.st[m.key])||'';(by[s]=by[s]||[]).push(p)});
   const n=k=>(by[k]||[]).length,sum=n('참석')+n('짤참'),cap=30;
   if(m){
     const dl=dLeft(m.label);
@@ -258,9 +259,9 @@ function render(){
   const grp=(t,l,c,cls='')=>`<div class="grp glass${cls}" style="--c:var(${c})"><h3><i></i>${esc(t)}<span class="num">${l.length}</span></h3><div class="names">${l.map(p=>`<span${p.name===meName?' class="you"':''}>${esc(p.name)}</span>`).join('')}</div></div>`;
   $('#groups').innerHTML=known.concat(other).filter(s=>n(s)).map(s=>grp(s,by[s],COLOR[s]||'--mute')).join('')+(n('')?grp('미응답',by[''],'--mute',' none'):'');
 
-  const me=meObj(),mine=me&&m?(me.st[m.col]||''):'';
-  document.querySelectorAll('#btns button').forEach(b=>{b.setAttribute('aria-pressed',String(b.dataset.s===mine));b.disabled=!me||!m||m.past||busy});
-  $('#mine').textContent=!me?'↑ 이름을 고르면 버튼이 켜져요':m&&m.past?'지난 경기는 바꿀 수 없어요':mine?`${m.label} 경기 · ${mine} 완료`:'아직 체크하지 않았어요';
+  const me=meObj(),mine=me&&m?(me.st[m.key]||''):'',inSeason=me&&inM(me,m);
+  document.querySelectorAll('#btns button').forEach(b=>{b.setAttribute('aria-pressed',String(b.dataset.s===mine));b.disabled=!me||!m||m.past||busy||!inSeason});
+  $('#mine').textContent=!me?'↑ 이름을 고르면 버튼이 켜져요':!inSeason?'이 시즌 명단에 이름이 없어요 (운영진에게 문의)':m&&m.past?'지난 경기는 바꿀 수 없어요':mine?`${m.label} 경기 · ${mine} 완료`:'아직 체크하지 않았어요';
 
   renderRoster();
   const list=D.members.slice().sort((a,b)=>(+b.count||0)-(+a.count||0));
@@ -291,14 +292,14 @@ function load(quiet){
   api({action:'data'}).then(d=>{D=d;render();if(!quiet)setStatus('실시간 연결됨 · 참석 버튼을 누르면 바로 저장돼요','live')}).catch(e=>{if(!quiet)setStatus('불러오지 못했어요. 잠시 후 새로고침해 주세요.',true)});
 }
 
-$('#chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;cur=+b.dataset.c;render()});
+$('#chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;cur=b.dataset.c;render()});
 $('#who').addEventListener('change',e=>{meName=e.target.value;try{localStorage.setItem('ddfc-me',meName)}catch(x){}render()});
 $('#btns').addEventListener('click',e=>{
   const b=e.target.closest('button'),me=meObj(),m=curM();if(!b||b.disabled||!me||!m)return;
-  const s=b.dataset.s;if(me.st[m.col]===s)return;
-  const prev=me.st[m.col];busy=true;me.st[m.col]=s;render();setStatus('저장 중…');
-  api({action:'set',row:me.row,col:m.col,status:s,name:me.name,sheet:D.sheet||''}).then(d=>{D=d;busy=false;render();setStatus('저장 완료 ✓')})
-    .catch(err=>{if(prev)me.st[m.col]=prev;else delete me.st[m.col];busy=false;render();setStatus(err.message||'저장하지 못했어요. 다시 눌러 주세요.',true)});
+  const s=b.dataset.s;if(me.st[m.key]===s||!inM(me,m))return;
+  const prev=me.st[m.key];busy=true;me.st[m.key]=s;render();setStatus('저장 중…');
+  api({action:'set',row:me.rows[m.sheet],col:m.col,status:s,name:me.name,sheet:m.sheet}).then(d=>{D=d;busy=false;render();setStatus('저장 완료 ✓')})
+    .catch(err=>{if(prev)me.st[m.key]=prev;else delete me.st[m.key];busy=false;render();setStatus(err.message||'저장하지 못했어요. 다시 눌러 주세요.',true)});
 });
 const go=v=>{[['Match','vMatch'],['Stat','vStat'],['Roster','vRoster']].forEach(([t,id])=>{$('#'+id).hidden=id!==v;$('#t'+t).setAttribute('aria-selected',String(id===v))})};
 $('#tMatch').onclick=()=>go('vMatch');$('#tStat').onclick=()=>go('vStat');$('#tRoster').onclick=()=>go('vRoster');
