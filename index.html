@@ -485,7 +485,7 @@ const savedPick=k=>{try{const s=JSON.parse(localStorage.getItem('ddfc-vote-'+k)|
 function renderVote(m,me){
   const sec=$('#vote'),bn=$('#vBanner');
   const open=D.matches.filter(x=>x.voteOpen&&x.key!==(m&&m.key)&&D.members.some(p=>came(p.st[x.key])));
-  if(open.length){const x=open[open.length-1];bn.hidden=false;bn.dataset.k=x.key;bn.innerHTML=`⭐ <b>${esc(x.label)}</b> 경기 평점 주기 ›<small>${esc(md(x.voteUntil))}까지 · 참석자만</small>`}else bn.hidden=true;
+  if(open.length){const x=open[open.length-1];bn.hidden=false;bn.dataset.k=x.key;bn.innerHTML=`⭐ <b>${esc(x.label)}</b> 경기 평점 주기 ›<small>${esc(md(x.voteUntil))} 밤 11:59까지 · 참석자만</small>`}else bn.hidden=true;
   const votes=(m&&m.votes)||{},has=Object.keys(votes).length,MAX=(m&&m.voteMax)||5;
   if(!m||!(m.voteOpen||has)){sec.hidden=true;return}
   sec.hidden=false;
@@ -493,7 +493,7 @@ function renderVote(m,me){
   const voted=me&&(m.voters||[]).indexOf(me.name)>=0;
   const saved=savedPick(m.key);
   const k=m.key+'|'+(me?me.name:'');if(pickKey!==k){pickKey=k;pick=voted?saved.slice():[]}
-  $('#vNote').textContent=m.voteOpen?`${md(m.voteUntil)}까지 · ${(m.voters||[]).length}명 참여`:'투표 마감';
+  $('#vNote').textContent=m.voteOpen?`${md(m.voteUntil)} 23:59까지 · ${(m.voters||[]).length}명 참여`:'투표 마감';
   const canVote=m.voteOpen&&me&&came(me.st[m.key]);
   const same=pick.length===saved.length&&pick.every(x=>saved.indexOf(x)>=0);
   $('#vSub').textContent=!m.voteOpen?'받은 평점 결과예요':!me?'이름을 고르면 평점을 줄 수 있어요':!canVote?'이 경기에 참석한 사람만 평점을 줄 수 있어요':voted&&same?`보낸 평점: ${saved.join(', ')} (마감 전까지 바꿀 수 있어요)`:`잘한 선수 최대 ${MAX}명 · 1명당 1점`;
