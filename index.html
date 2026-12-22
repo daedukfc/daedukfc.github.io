@@ -127,7 +127,7 @@ button,select{font:inherit;color:inherit}button{cursor:pointer;-webkit-tap-highl
 .pod small{color:var(--mute);font-size:14px}
 .pod.p1{padding-top:26px;border-color:rgba(200,255,26,.5);box-shadow:0 0 30px -8px rgba(200,255,26,.5)}
 .rows{margin-top:12px;padding:6px 14px}
-.row{display:grid;grid-template-columns:2em 4.8em minmax(0,1fr) 3.2em;align-items:center;gap:10px;font-size:17px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.07)}
+.row{display:grid;grid-template-columns:1.6em 7.4em minmax(0,1fr) 3.2em;align-items:center;gap:10px;font-size:17px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.07)}
 .row:last-child{border:0}
 .row .n{color:var(--mute);text-align:right;font-weight:700}.row .nm{font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bar{height:10px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden}.bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--cyan),var(--volt))}
@@ -139,8 +139,8 @@ button,select{font:inherit;color:inherit}button{cursor:pointer;-webkit-tap-highl
 .yr h3{margin:0;font-size:15px;font-weight:700;color:var(--mute);line-height:1.1}
 .yr h3 .num{display:block;font-size:30px;color:var(--volt)}
 .ppl{display:flex;flex-wrap:wrap;gap:6px;padding-top:4px}
-.ppl span{padding:7px 13px;border-radius:12px;background:rgba(255,255,255,.07);font-size:18px;font-weight:900;white-space:nowrap}
-.ppl span.you{background:var(--volt);color:#000}
+.ppl>span{padding:7px 13px;border-radius:12px;background:rgba(255,255,255,.07);font-size:18px;font-weight:900;white-space:nowrap}
+.ppl>span.you{background:var(--volt);color:#000}
 .yt-ico{flex:none;width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:rgba(255,0,51,.14);border:1px solid rgba(255,0,51,.45)}
 .yt-ico svg{width:28px;height:28px}
 .yt{display:flex;align-items:center;gap:14px;margin-top:16px;padding:16px 18px;text-decoration:none;color:#fff;border-color:rgba(255,0,51,.45);background:linear-gradient(120deg,rgba(255,0,51,.22),rgba(255,255,255,.04))}
@@ -238,6 +238,17 @@ button,select{font:inherit;color:inherit}button{cursor:pointer;-webkit-tap-highl
 .nok{display:block;width:100%;margin-top:16px;min-height:58px;border:0;border-radius:16px;background:var(--volt);color:#000;font-size:19px;font-weight:900}
 @media (max-width:380px){.ring{width:128px;height:128px}.ring .in .num{font-size:50px}.btns button{font-size:17px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.av{position:relative;display:inline-grid;place-items:center;width:34px;height:34px;flex:0 0 34px;border-radius:50%;overflow:hidden;background:#000;border:2px solid rgba(255,255,255,.18);vertical-align:middle;margin-right:10px}
+.av img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 20%;z-index:1}
+.av em{font-style:normal;font-size:13px;font-weight:800;color:#9aa3ad}
+.av.big{display:grid;width:64px;height:64px;margin:6px auto 4px;border-width:3px}
+.p1 .av.big{width:78px;height:78px;border-color:#ffd54a;box-shadow:0 0 18px rgba(255,213,74,.45)}
+.p2 .av.big{border-color:#cfd8e3}.p3 .av.big{border-color:#d9935a}
+.av.sm{width:26px;height:26px;flex-basis:26px;margin-right:6px;border-width:1.5px}.av.sm em{font-size:10px}
+.row .nm{display:flex;align-items:center}
+.row .nm .av{margin-right:8px}
+.ppl>span{display:inline-flex;align-items:center;padding-left:7px}
+.ppl .av{padding:0;background:#000;border-radius:50%}
 </style>
 </head>
 <body>
@@ -362,6 +373,7 @@ const ICON={
 const ST=[['참석','--go'],['짤참','--part'],['미정','--maybe'],['부상','--hurt'],['불참','--no']];
 const COLOR=Object.fromEntries(ST.concat([['당일NSH','--no']]));
 const $=s=>document.querySelector(s);
+function av(n,c){const k=String(n||'').replace(/\s/g,''),id=D&&D.photos&&D.photos[k];return `<span class="av ${c||''}">${id?`<img src="https://drive.google.com/thumbnail?id=${id}&sz=w200" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:''}<em>${esc(k.slice(-2))}</em></span>`}
 const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let D={matches:[],members:[]},cur=null,busy=false,meName='';
 try{meName=localStorage.getItem('ddfc-me')||''}catch(e){}
@@ -403,7 +415,7 @@ function render(){
   }
   const known=ST.map(x=>x[0]).concat(['당일NSH']);
   const other=Object.keys(by).filter(k=>k&&known.indexOf(k)<0);
-  const grp=(t,l,c,cls='')=>`<div class="grp glass${cls}" style="--c:var(${c})"><h3><i></i>${esc(t)}<span class="num">${l.length}</span></h3><div class="names">${l.map(p=>`<span${p.name===meName?' class="you"':''}>${esc(p.name)}</span>`).join('')}</div></div>`;
+  const grp=(t,l,c,cls='')=>`<div class="grp glass${cls}" style="--c:var(${c})"><h3><i></i>${esc(t)}<span class="num">${l.length}</span></h3><div class="names">${l.map(p=>`<span${p.name===meName?' class="you"':''}>${av(p.name,'sm')}${esc(p.name)}</span>`).join('')}</div></div>`;
   $('#groups').innerHTML=m&&m.off?'':known.concat(other).filter(s=>n(s)).map(s=>grp(s,by[s],COLOR[s]||'--mute')).join('')+(n('')?grp('미응답',by[''],'--mute',' none'):'');
 
   const me=meObj(),mine=me&&m?(me.st[m.key]||''):'',inSeason=me&&inM(me,m);
@@ -442,9 +454,9 @@ function renderStat(){
   list.forEach((x,i)=>{const pv=list[i-1];x.rk=(pv&&pv.score===x.score&&pv.mom===x.mom&&pv.a===x.a)?pv.rk:i+1});
   if(!list.length){$('#podium').innerHTML='';$('#rows').innerHTML='<div class="empty">아직 집계할 경기가 없어요</div>';return}
   const top=list.slice(0,3),ord=[1,0,2].filter(i=>top[i]);
-  $('#podium').innerHTML=ord.map(i=>{const x=top[i];return `<div class="pod glass p${i+1}">${x.rk===1?`<span class="crown">${isM?'이달의 선수':'시즌 MVP'}</span>`:''}<span class="num">${x.rk}</span><b>${esc(x.name)}</b><span class="sc">${fmt(x.score)}점</span><small>출석 ${x.a+x.h}/${pool.length}</small>${x.mom?`<small class="mm">⭐ 평점 +${fmt(x.mom)}</small>`:''}</div>`}).join('');
+  $('#podium').innerHTML=ord.map(i=>{const x=top[i];return `<div class="pod glass p${i+1}">${x.rk===1?`<span class="crown">${isM?'이달의 선수':'시즌 MVP'}</span>`:''}<span class="num">${x.rk}</span>${av(x.name,'big')}<b>${esc(x.name)}</b><span class="sc">${fmt(x.score)}점</span><small>출석 ${x.a+x.h}/${pool.length}</small>${x.mom?`<small class="mm">⭐ 평점 +${fmt(x.mom)}</small>`:''}</div>`}).join('');
   const mx=Math.max(1,...list.map(x=>x.score));
-  $('#rows').innerHTML=list.map((x,i)=>`<div class="row${x.name===meName?' me-row':''}"><span class="n">${x.rk}</span><span class="nm">${esc(x.name)}${x.mom?`<span class="star">⭐${fmt(x.mom)}</span>`:''}</span><span class="bar"><i style="width:${Math.max(0,x.score)/mx*100}%"></i></span><span class="p">${fmt(x.score)}점<small>${x.a+x.h}/${pool.length}</small></span></div>`).join('');
+  $('#rows').innerHTML=list.map((x,i)=>`<div class="row${x.name===meName?' me-row':''}"><span class="n">${x.rk}</span><span class="nm">${av(x.name)}${esc(x.name)}${x.mom?`<span class="star">⭐${fmt(x.mom)}</span>`:''}</span><span class="bar"><i style="width:${Math.max(0,x.score)/mx*100}%"></i></span><span class="p">${fmt(x.score)}점<small>${x.a+x.h}/${pool.length}</small></span></div>`).join('');
 }
 
 function renderRoster(){
@@ -452,7 +464,7 @@ function renderRoster(){
   const by={};(D.roster||[]).forEach(p=>{const y=yr(p.birth);const k=y==null?'?':y;(by[k]=by[k]||[]).push(p)});
   const keys=Object.keys(by).sort((a,b)=>a==='?'?1:b==='?'?-1:a-b);
   $('#rosterNote').textContent=`총 ${(D.roster||[]).length}명 · 나이순`;
-  $('#roster').innerHTML=keys.map(k=>{const l=by[k].sort((a,b)=>a.name.localeCompare(b.name,'ko'));return `<div class="yr"><h3>${k==='?'?'<span class="num">?</span>미기재':`<span class="num">${String(k).slice(2)}</span>년생`}</h3><div class="ppl">${l.map(p=>`<span${p.name===meName?' class="you"':''}>${esc(p.name)}</span>`).join('')}</div></div>`}).join('');
+  $('#roster').innerHTML=keys.map(k=>{const l=by[k].sort((a,b)=>a.name.localeCompare(b.name,'ko'));return `<div class="yr"><h3>${k==='?'?'<span class="num">?</span>미기재':`<span class="num">${String(k).slice(2)}</span>년생`}</h3><div class="ppl">${l.map(p=>`<span${p.name===meName?' class="you"':''}>${av(p.name,'sm')}${esc(p.name)}</span>`).join('')}</div></div>`}).join('');
   $('#roster').className=keys.length?'ylist glass':'';if(!keys.length)$('#roster').innerHTML='<p class="note">명단이 없어요.</p>';
 }
 const API='https://script.google.com/macros/s/AKfycbx174dGC3m1KHp9B9bu5SlypBMLdZiihoUFMiUJqWGjTXNHNPdo8Yyvw-nxcDIcf3Y_QQ/exec';
