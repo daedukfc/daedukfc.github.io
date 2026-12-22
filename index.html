@@ -21,8 +21,11 @@
 <link rel="manifest" href="manifest.webmanifest">
 
 <meta name="theme-color" content="#06080b">
+<meta name="color-scheme" content="dark only">
+<meta name="darkreader-lock">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@500;700;900&display=swap" rel="stylesheet">
 <style>
+:root{color-scheme:dark only}
 /* MATCHDAY 중계 그래픽 컨셉: 야간 경기장 조명 + 전광판 숫자 + 글래스 카드. 큰 글씨·높은 대비 유지 */
 :root{--bg:#06080b;--glass:rgba(255,255,255,.055);--glass2:rgba(255,255,255,.09);--edge:rgba(255,255,255,.12);--ink:#fff;--mute:#a9b4c2;--volt:#c8ff1a;--cyan:#21e6ff;--go:#2ee27a;--part:#3aa0ff;--maybe:#ffc21a;--hurt:#b27cff;--no:#ff4d5e}
 *{box-sizing:border-box;min-width:0}
@@ -82,7 +85,7 @@ button,select{font:inherit;color:inherit}button{cursor:pointer;-webkit-tap-highl
 
 .score{display:flex;align-items:center;gap:18px;margin-top:10px;position:relative;z-index:1}
 .ring{position:relative;width:150px;height:150px;flex:none}
-.ring svg{width:100%;height:100%;transform:rotate(-90deg);overflow:visible}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg);overflow:visible;shape-rendering:geometricPrecision}
 .ring .in{position:absolute;inset:0;display:grid;place-content:center;text-align:center;line-height:1}
 .ring .in .num{font-size:60px;text-shadow:0 0 24px rgba(200,255,26,.55)}
 .ring .in small{font-size:14px;color:var(--mute);font-weight:700;margin-top:4px}
@@ -282,7 +285,8 @@ button,select{font:inherit;color:inherit}button{cursor:pointer;-webkit-tap-highl
       <div class="ring">
         <svg viewBox="0 0 120 120"><defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#21e6ff"/><stop offset="1" stop-color="#c8ff1a"/></linearGradient></defs>
           <circle cx="60" cy="60" r="52" fill="none" stroke="rgba(255,255,255,.09)" stroke-width="12"/>
-          <circle class="arc" id="arc" cx="60" cy="60" r="52" fill="none" stroke="url(#rg)" stroke-width="12" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="326.7" style="filter:drop-shadow(0 0 6px rgba(200,255,26,.6))"/></svg>
+          <circle class="arc glow" cx="60" cy="60" r="52" fill="none" stroke="url(#rg)" stroke-width="30" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="326.7" opacity="0.05"/><circle class="arc glow" cx="60" cy="60" r="52" fill="none" stroke="url(#rg)" stroke-width="24" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="326.7" opacity="0.08"/><circle class="arc glow" cx="60" cy="60" r="52" fill="none" stroke="url(#rg)" stroke-width="18" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="326.7" opacity="0.14"/>
+          <circle class="arc" id="arc" cx="60" cy="60" r="52" fill="none" stroke="url(#rg)" stroke-width="12" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="326.7"/></svg>
         <div class="in"><span class="num" id="sum">0</span><small id="cap">/ 30명 신청</small></div>
       </div>
       <div class="stack" id="stack"></div>
@@ -410,7 +414,7 @@ function render(){
     b.style.background=`linear-gradient(135deg,hsl(${hue(opp)} 70% 42%),hsl(${(hue(opp)+40)%360} 70% 22%))`;
     $('#oppName').textContent=opp;
     $('#sum').textContent=sum;$('#cap').textContent='/ '+cap+'명 신청';
-    $('#arc').style.strokeDashoffset=326.7*(1-Math.min(1,sum/cap));
+    {const off=326.7*(1-Math.min(1,sum/cap));$('#arc').style.strokeDashoffset=off;document.querySelectorAll('.ring .glow').forEach(g=>g.style.strokeDashoffset=off)}
     $('#stack').innerHTML=[['참석','--go'],['짤참','--part'],['미정','--maybe'],['불참','--no'],['미응답','--mute']].map(([k,c])=>`<div style="--c:var(${c})"><i></i><span>${k}</span><b class="num">${n(k==='미응답'?'':k)}</b></div>`).join('');
   }
   const known=ST.map(x=>x[0]).concat(['당일NSH']);
