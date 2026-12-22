@@ -252,6 +252,20 @@ button,select{font:inherit;color:inherit}button{cursor:pointer;-webkit-tap-highl
 .row .nm .av{margin-right:8px}
 .ppl>span{display:inline-flex;align-items:center;padding-left:7px}
 .ppl .av{padding:0;background:#000;border-radius:50%}
+.ylist .ppl>span{cursor:pointer;-webkit-tap-highlight-color:transparent}.ylist .ppl>span:active{transform:scale(.96)}
+.pmodal{position:fixed;inset:0;z-index:58;background:rgba(0,0,0,.78);display:grid;place-items:center;padding:24px;animation:pfade .2s ease}
+.pcard{position:relative;width:min(340px,100%);text-align:center;background:linear-gradient(180deg,#141b22,#0a0e12);border:1px solid var(--edge);border-radius:28px;padding:18px 18px 24px;box-shadow:0 0 0 1px rgba(200,255,26,.08),0 30px 80px rgba(0,0,0,.6);animation:ppop .28s cubic-bezier(.2,.9,.3,1.2)}
+.pphoto{position:relative;width:100%;aspect-ratio:4/5;border-radius:20px;overflow:hidden;background:#000;display:grid;place-items:center;border:2px solid rgba(200,255,26,.35)}
+.pphoto img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 15%}
+.pphoto em{font-style:normal;font-size:84px;font-weight:900;color:#3a434d}
+.pphoto .wait{position:absolute;bottom:14px;left:0;right:0;font-size:15px;color:var(--mute);font-weight:700}
+.pcard b{display:block;margin-top:16px;font-size:30px;font-weight:900;letter-spacing:.02em}
+.pcard small{display:block;margin-top:4px;font-size:17px;color:var(--volt);font-weight:800}
+.pclose{position:absolute;top:-14px;right:-10px;z-index:2;width:44px;height:44px;border:0;border-radius:50%;background:#fff;color:#000;font-size:20px;font-weight:900;box-shadow:0 6px 18px rgba(0,0,0,.5)}
+@keyframes pfade{from{opacity:0}}@keyframes ppop{from{transform:scale(.88);opacity:0}}
+.n2,.n3{font-weight:inherit;display:inline-block}
+.n2{display:inline-flex;justify-content:space-between;width:2.9em}.n3{min-width:2.9em;text-align:center}.n2 i{font-style:normal}
+.pod .n2,.pod .n3{display:flex;justify-content:center;margin:6px auto 0;font-size:18px;font-weight:900}.pod .n2{width:2.9em}
 </style>
 </head>
 <body>
@@ -348,6 +362,14 @@ button,select{font:inherit;color:inherit}button{cursor:pointer;-webkit-tap-highl
   </div>
 </div>
 
+<div class="pmodal" id="pmodal" hidden role="dialog" aria-modal="true" aria-label="선수 사진">
+  <div class="pcard">
+    <button type="button" class="pclose" id="pclose" aria-label="닫기">✕</button>
+    <div class="pphoto" id="pphoto"></div>
+    <b id="pname"></b><small id="pyear"></small>
+  </div>
+</div>
+
 <div class="gate" id="gate" hidden role="dialog" aria-modal="true" aria-labelledby="gTitle">
   <div class="gbox">
     <img id="gLogo" alt="대덕FC" width="96" height="96">
@@ -378,6 +400,7 @@ const ST=[['참석','--go'],['짤참','--part'],['미정','--maybe'],['부상','
 const COLOR=Object.fromEntries(ST.concat([['당일NSH','--no']]));
 const $=s=>document.querySelector(s);
 function av(n,c){const k=String(n||'').replace(/\s/g,''),id=D&&D.photos&&D.photos[k];return `<span class="av ${c||''}">${id?`<img src="https://drive.google.com/thumbnail?id=${id}&sz=w200" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:''}<em>${esc(k.slice(-2))}</em></span>`}
+const nmH=n=>{const k=String(n||'').replace(/\s/g,'');return k.length===2?`<b class="n2"><i>${esc(k[0])}</i><i>${esc(k[1])}</i></b>`:`<b class="n3">${esc(n)}</b>`};
 const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let D={matches:[],members:[]},cur=null,busy=false,meName='';
 try{meName=localStorage.getItem('ddfc-me')||''}catch(e){}
@@ -419,7 +442,7 @@ function render(){
   }
   const known=ST.map(x=>x[0]).concat(['당일NSH']);
   const other=Object.keys(by).filter(k=>k&&known.indexOf(k)<0);
-  const grp=(t,l,c,cls='')=>`<div class="grp glass${cls}" style="--c:var(${c})"><h3><i></i>${esc(t)}<span class="num">${l.length}</span></h3><div class="names">${l.map(p=>`<span${p.name===meName?' class="you"':''}>${av(p.name,'sm')}${esc(p.name)}</span>`).join('')}</div></div>`;
+  const grp=(t,l,c,cls='')=>`<div class="grp glass${cls}" style="--c:var(${c})"><h3><i></i>${esc(t)}<span class="num">${l.length}</span></h3><div class="names">${l.map(p=>`<span${p.name===meName?' class="you"':''}>${av(p.name,'sm')}${nmH(p.name)}</span>`).join('')}</div></div>`;
   $('#groups').innerHTML=m&&m.off?'':known.concat(other).filter(s=>n(s)).map(s=>grp(s,by[s],COLOR[s]||'--mute')).join('')+(n('')?grp('미응답',by[''],'--mute',' none'):'');
 
   const me=meObj(),mine=me&&m?(me.st[m.key]||''):'',inSeason=me&&inM(me,m);
@@ -458,9 +481,9 @@ function renderStat(){
   list.forEach((x,i)=>{const pv=list[i-1];x.rk=(pv&&pv.score===x.score&&pv.mom===x.mom&&pv.a===x.a)?pv.rk:i+1});
   if(!list.length){$('#podium').innerHTML='';$('#rows').innerHTML='<div class="empty">아직 집계할 경기가 없어요</div>';return}
   const top=list.slice(0,3),ord=[1,0,2].filter(i=>top[i]);
-  $('#podium').innerHTML=ord.map(i=>{const x=top[i];return `<div class="pod glass p${i+1}">${x.rk===1?`<span class="crown">${isM?'이달의 선수':'시즌 MVP'}</span>`:''}<span class="num">${x.rk}</span>${av(x.name,'big')}<b>${esc(x.name)}</b><span class="sc">${fmt(x.score)}점</span><small>출석 ${x.a+x.h}/${pool.length}</small>${x.mom?`<small class="mm">⭐ 평점 +${fmt(x.mom)}</small>`:''}</div>`}).join('');
+  $('#podium').innerHTML=ord.map(i=>{const x=top[i];return `<div class="pod glass p${i+1}">${x.rk===1?`<span class="crown">${isM?'이달의 선수':'시즌 MVP'}</span>`:''}<span class="num">${x.rk}</span>${av(x.name,'big')}${nmH(x.name)}<span class="sc">${fmt(x.score)}점</span><small>출석 ${x.a+x.h}/${pool.length}</small>${x.mom?`<small class="mm">⭐ 평점 +${fmt(x.mom)}</small>`:''}</div>`}).join('');
   const mx=Math.max(1,...list.map(x=>x.score));
-  $('#rows').innerHTML=list.map((x,i)=>`<div class="row${x.name===meName?' me-row':''}"><span class="n">${x.rk}</span><span class="nm">${av(x.name)}${esc(x.name)}${x.mom?`<span class="star">⭐${fmt(x.mom)}</span>`:''}</span><span class="bar"><i style="width:${Math.max(0,x.score)/mx*100}%"></i></span><span class="p">${fmt(x.score)}점<small>${x.a+x.h}/${pool.length}</small></span></div>`).join('');
+  $('#rows').innerHTML=list.map((x,i)=>`<div class="row${x.name===meName?' me-row':''}"><span class="n">${x.rk}</span><span class="nm">${av(x.name)}${nmH(x.name)}${x.mom?`<span class="star">⭐${fmt(x.mom)}</span>`:''}</span><span class="bar"><i style="width:${Math.max(0,x.score)/mx*100}%"></i></span><span class="p">${fmt(x.score)}점<small>${x.a+x.h}/${pool.length}</small></span></div>`).join('');
 }
 
 function renderRoster(){
@@ -468,7 +491,7 @@ function renderRoster(){
   const by={};(D.roster||[]).forEach(p=>{const y=yr(p.birth);const k=y==null?'?':y;(by[k]=by[k]||[]).push(p)});
   const keys=Object.keys(by).sort((a,b)=>a==='?'?1:b==='?'?-1:a-b);
   $('#rosterNote').textContent=`총 ${(D.roster||[]).length}명 · 나이순`;
-  $('#roster').innerHTML=keys.map(k=>{const l=by[k].sort((a,b)=>a.name.localeCompare(b.name,'ko'));return `<div class="yr"><h3>${k==='?'?'<span class="num">?</span>미기재':`<span class="num">${String(k).slice(2)}</span>년생`}</h3><div class="ppl">${l.map(p=>`<span${p.name===meName?' class="you"':''}>${av(p.name,'sm')}${esc(p.name)}</span>`).join('')}</div></div>`}).join('');
+  $('#roster').innerHTML=keys.map(k=>{const l=by[k].sort((a,b)=>a.name.localeCompare(b.name,'ko'));return `<div class="yr"><h3>${k==='?'?'<span class="num">?</span>미기재':`<span class="num">${String(k).slice(2)}</span>년생`}</h3><div class="ppl">${l.map(p=>`<span role="button" tabindex="0" data-n="${esc(p.name)}" data-y="${k==='?'?'':k}"${p.name===meName?' class="you"':''}>${av(p.name,'sm')}${nmH(p.name)}</span>`).join('')}</div></div>`}).join('');
   $('#roster').className=keys.length?'ylist glass':'';if(!keys.length)$('#roster').innerHTML='<p class="note">명단이 없어요.</p>';
 }
 const API='https://script.google.com/macros/s/AKfycbx174dGC3m1KHp9B9bu5SlypBMLdZiihoUFMiUJqWGjTXNHNPdo8Yyvw-nxcDIcf3Y_QQ/exec';
@@ -641,6 +664,14 @@ load();
 setTimeout(()=>{if($('#gate').hidden)loadGal()},800);
 setInterval(()=>{if(!busy&&!document.hidden)load(true)},30000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!busy)load(true)});
+
+function openPlayer(n,y){const k=String(n||'').replace(/\s/g,''),id=D&&D.photos&&D.photos[k];
+  $('#pphoto').innerHTML=id?`<em>${esc(k.slice(-2))}</em><img src="https://drive.google.com/thumbnail?id=${id}&sz=w800" alt="${esc(n)}" referrerpolicy="no-referrer" onerror="this.remove()">`:`<em>${esc(k.slice(-2))}</em><span class="wait">사진 준비 중</span>`;
+  $('#pname').textContent=n;$('#pyear').textContent=y?String(y).slice(2)+'년생':'';$('#pmodal').hidden=false;document.body.style.overflow='hidden'}
+function closePlayer(){$('#pmodal').hidden=true;document.body.style.overflow=''}
+document.addEventListener('click',e=>{const s=e.target.closest('#roster [data-n]');if(s){openPlayer(s.dataset.n,s.dataset.y);return}
+  if(e.target.id==='pmodal'||e.target.closest('#pclose'))closePlayer()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#pmodal').hidden)closePlayer();const s=e.target.closest&&e.target.closest('#roster [data-n]');if(s&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openPlayer(s.dataset.n,s.dataset.y)}});
 }
 </script>
 </body>
