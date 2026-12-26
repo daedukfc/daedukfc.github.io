@@ -266,6 +266,8 @@ button,select{font:inherit;color:inherit}button{cursor:pointer;-webkit-tap-highl
 .n2,.n3{font-weight:inherit;display:inline-block}
 .n2{display:inline-flex;justify-content:space-between;width:2.9em}.n3{min-width:2.9em;text-align:center}.n2 i{font-style:normal}
 .pod .n2,.pod .n3{display:flex;justify-content:center;margin:6px auto 0;font-size:18px;font-weight:900}.pod .n2{width:2.9em}
+.av img~em{display:none}.av.nf em{display:inline}
+.av.ld img{opacity:0;transition:opacity .25s}.av img{opacity:1}
 </style>
 </head>
 <body>
@@ -399,7 +401,8 @@ const ICON={
 const ST=[['참석','--go'],['짤참','--part'],['미정','--maybe'],['부상','--hurt'],['불참','--no']];
 const COLOR=Object.fromEntries(ST.concat([['당일NSH','--no']]));
 const $=s=>document.querySelector(s);
-function av(n,c){const k=String(n||'').replace(/\s/g,''),id=D&&D.photos&&D.photos[k];return `<span class="av ${c||''}">${id?`<img src="https://drive.google.com/thumbnail?id=${id}&sz=w200" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:''}<em>${esc(k.slice(-2))}</em></span>`}
+const PH_OK=window.PH_OK=new Set();
+function av(n,c){const k=String(n||'').replace(/\s/g,''),id=D&&D.photos&&D.photos[k];if(!id)return `<span class="av ${c||''}"><em>${esc(k.slice(-2))}</em></span>`;const ok=PH_OK.has(id);return `<span class="av ${c||''}${ok?'':' ld'}"><img src="https://drive.google.com/thumbnail?id=${id}&sz=w200" alt="" decoding="sync" referrerpolicy="no-referrer" onload="PH_OK.add('${id}');this.parentNode.classList.remove('ld')" onerror="this.parentNode.classList.add('nf');this.remove()"><em>${esc(k.slice(-2))}</em></span>`}
 const nmH=n=>{const k=String(n||'').replace(/\s/g,'');return k.length===2?`<b class="n2"><i>${esc(k[0])}</i><i>${esc(k[1])}</i></b>`:`<b class="n3">${esc(n)}</b>`};
 const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let D={matches:[],members:[]},cur=null,busy=false,meName='';
@@ -418,7 +421,7 @@ const hue=s=>{let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))%360;retu
 
 $('#btns').innerHTML=ST.map(([s,c])=>`<button type="button" data-s="${s}" style="--c:var(${c})" aria-pressed="false" disabled><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[s]}</svg>${s}</button>`).join('');
 
-function render(){
+function render(){lastDraw=Date.now();
   if(!curM()){const up=D.matches.find(m=>!m.past&&!m.off);cur=(up||D.matches[D.matches.length-1]||{}).key||null}
   const m=curM();
   $('#chips').innerHTML=D.matches.map(x=>`<button class="chip${x.past?' past':''}${x.off?' off':''}" data-c="${esc(x.key)}" aria-pressed="${x.key===cur}"><b>${esc(x.label)}</b><small>${x.off?'경기 없음':esc(x.opp||'상대 미정')}</small></button>`).join('');
@@ -516,9 +519,10 @@ function api(params){
     .then(j=>{clearTimeout(tm);if(!j.ok){const er=new Error(j.error||'오류');if(j.auth){er.auth=true;showGate(KEY?j.error:'')}throw er}return j.data})
     .catch(e=>{clearTimeout(tm);throw e.name==='AbortError'?new Error('연결이 느려요. 다시 눌러 주세요.'):e});
 }
+let lastSig='',lastDraw=0;
 function load(quiet){
   if(!quiet&&!D.matches.length&&KEY!==null){try{const c=JSON.parse(localStorage.getItem('ddfc-cache')||'null');if(c&&c.matches){D=c;render();setStatus('최신 정보 확인 중…')}}catch(x){}}
-  api({action:'data'}).then(d=>{D=d;try{localStorage.setItem('ddfc-cache',JSON.stringify(d))}catch(x){}render();if(!quiet)setStatus('실시간 연결됨 · 참석 버튼을 누르면 바로 저장돼요','live')}).catch(e=>{if(!quiet)setStatus('불러오지 못했어요. 잠시 후 새로고침해 주세요.',true)});
+  api({action:'data'}).then(d=>{const sig=JSON.stringify(d);if(quiet&&sig===lastSig&&Date.now()-lastDraw<300000)return;lastSig=sig;D=d;try{localStorage.setItem('ddfc-cache',sig)}catch(x){}render();if(!quiet)setStatus('실시간 연결됨 · 참석 버튼을 누르면 바로 저장돼요','live')}).catch(e=>{if(!quiet)setStatus('불러오지 못했어요. 잠시 후 새로고침해 주세요.',true)});
 }
 
 const came=s=>s==='참석'||s==='짤참';
